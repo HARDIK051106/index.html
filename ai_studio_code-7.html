@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OFF BEAT — Shortcut to Success</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+  :root {
+    --bg: #6a48d7; 
+    --panel: #2d1b69;
+    --gold: #f5c518;
+    --orange: #ff6b35; 
+    --cyan: #00d4ff; 
+    --red: #ff2d55;
+    --green: #66cc00; 
+    --text: #e0f2fe;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; image-rendering:pixelated; }
+
+  body {
+    background: #111;
+    color: var(--text);
+    font-family: 'Press Start 2P', monospace;
+    overflow: hidden;
+    width: 100vw; height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  #wrapper {
+    width: 820px; height: 560px;
+    position: relative;
+    border: 4px solid var(--orange);
+    box-shadow: 0 0 40px rgba(255, 107, 53, 0.4), 0 0 100px rgba(106, 72, 215, 0.5);
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  .screen { position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; }
+  .screen.active { display:flex; }
+
+  /* ======= BOOT SCREEN ======= */
+  #startScreen {
+    background: #110e20;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 48px 60px;
+  }
+
+  .boot-logo {
+    color: var(--green);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    font-family: 'VT323', monospace;
+    font-size: 22px;
+  }
+
+  #bootLines {
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    color: #8b77d6;
+    line-height: 26px;
+    margin-bottom: 30px;
+  }
+  #bootLines span { display: block; }
+  #bootLines span.lit { color: var(--green); }
+  #bootLines span.gold { color: var(--gold); }
+
+  #mainTitle {
+    font-size: 0px;
+    color: var(--orange);
+    text-shadow: 4px 4px 0 #b33910, 0 0 30px rgba(255, 107, 53, 0.6);
+    margin-bottom: 12px;
+    letter-spacing: 2px;
+    transition: font-size 0s;
+  }
+  #mainSub { font-size: 9px; color: #d0c4fa; letter-spacing:1px; display:none; margin-bottom: 32px; line-height: 20px; text-shadow: 1px 1px 0 #000; }
+  #mainSub.show { display: block; }
+
+  .btn {
+    font-family: 'Press Start 2P', monospace;
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    padding: 14px 30px;
+    font-size: 12px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 #b33910;
+    transition: transform 0.1s, box-shadow 0.1s;
+    margin: 8px;
+    text-transform: uppercase;
+  }
+  .btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #b33910; }
+  .btn:active { transform: translate(4px, 4px); box-shadow: 0px 0px 0 #b33910; }
+  .btn.red { background: var(--red); box-shadow: 4px 4px 0 #900018; }
+  .btn.red:hover { box-shadow: 6px 6px 0 #900018; }
+  .btn.green { background: var(--green); box-shadow: 4px 4px 0 #3b7a00; color:#000;}
+  .btn.green:hover { box-shadow: 6px 6px 0 #3b7a00; }
+
+  #startBtn { display:none; }
+  #startBtn.show { display:inline-block; }
+
+  .tagline {
+    font-size: 18px;
+    color: var(--gold);
+    margin-top: 18px;
+    font-style: italic;
+    font-family: 'VT323', monospace;
+    letter-spacing: 1px;
+  }
+
+  /* ======= HUD ======= */
+  #hud {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 58px;
+    background: rgba(17, 14, 32, 0.85);
+    border-bottom: 4px solid var(--panel);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 24px;
+    z-index: 100;
+    pointer-events: none;
+  }
+  .hud-block { display:flex; flex-direction:column; gap:6px; }
+  .hud-label { font-size:7px; color:var(--gold); letter-spacing:1px; }
+  .bar-wrap { width:120px; height:12px; background:#221549; border:2px solid #fff; padding: 1px; }
+  .bar-fill { height:100%; transition: width .3s; }
+  .hp-fill { background: var(--green); }
+  .hud-score { font-size: 11px; color: #fff; margin-left: auto; text-shadow: 2px 2px 0 #000; }
+  .hud-intern {
+    font-size: 8px;
+    color: #fff;
+    border: 2px solid var(--panel);
+    padding: 6px 10px;
+    background: #110e20;
+  }
+  .hud-intern.found { color: var(--green); border-color: var(--green); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{background: #110e20;} 50%{background: #2b5010;} }
+
+  /* ======= LEVEL INTRO ======= */
+  #levelIntro {
+    position: absolute; inset:0;
+    background: rgba(17, 14, 32, 0.95);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 200;
+  }
+  #levelIntro.hidden { display:none; }
+  #levelIntro .li-tag { font-size:8px; color:var(--green); letter-spacing:3px; margin-bottom:12px; }
+  #levelIntro .li-title { font-size:22px; color: var(--orange); margin-bottom:24px; text-align:center; text-shadow:3px 3px 0 #b33910; }
+  #levelIntro .li-story {
+    font-size:8px; color:#e0f2fe; text-align:center;
+    max-width:520px; line-height:22px; margin-bottom:28px;
+    border:4px solid var(--panel); padding:20px;
+    background:#2d1b69;
+    box-shadow: 6px 6px 0 #110e20;
+  }
+  #levelIntro .li-controls {
+    font-size:7px; color:var(--gold); text-align:center; margin-bottom:24px; line-height:18px; text-shadow: 1px 1px 0 #000;
+  }
+
+  /* ======= MSG BOX ======= */
+  #msgBox {
+    position: absolute; bottom: 64px; left: 50%;
+    transform: translateX(-50%);
+    background: rgba(45, 27, 105, 0.9);
+    border: 4px solid var(--green);
+    padding: 14px 24px;
+    font-size: 9px; color: #fff;
+    z-index: 300; text-align: center;
+    min-width: 320px; max-width: 600px;
+    display: none; line-height: 20px;
+    box-shadow: 4px 4px 0 #110e20;
+  }
+
+  /* ======= HARDIK DIALOGUE ======= */
+  #hireDlg {
+    position: absolute; bottom: 60px; left: 30px; right: 30px;
+    background: #110e20;
+    border: 4px solid var(--gold);
+    padding: 24px; z-index: 300;
+    display: none;
+    box-shadow: 8px 8px 0 rgba(0,0,0,0.6);
+  }
+  #hireDlg .hd-speaker { font-size:9px; color: var(--gold); letter-spacing:2px; margin-bottom:12px; }
+  #hireDlg .hd-text { font-size:10px; color: #fff; margin-bottom:24px; line-height:22px; font-family: 'VT323', monospace; font-size: 20px; }
+  #hireDlg .hd-btns { display:flex; gap:16px; }
+
+  /* ======= END SCREEN ======= */
+  #endScreen {
+    background: #110e20;
+    align-items: flex-start;
+    padding: 40px 60px;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 400;
+  }
+  #endScreen .end-tag { font-family:'VT323',monospace; font-size:24px; color:var(--gold); letter-spacing:3px; margin-bottom:12px; text-shadow: 2px 2px 0 #000;}
+  #endScreen .end-title { font-size:32px; margin-bottom:10px; letter-spacing:2px; text-shadow: 4px 4px 0 #000; }
+  #endScreen .end-divider { width:400px; height:4px; background:var(--panel); margin:18px 0; }
+  #endScreen .end-stats { font-size:9px; color:#d0c4fa; line-height:28px; margin-bottom:24px; }
+  #endScreen .end-stats strong { color: var(--green); }
+  #endScreen .end-quote { font-family:'VT323',monospace; font-size:20px; color:var(--orange); margin-bottom:32px; font-style:italic; max-width:540px; line-height:26px; border-left: 4px solid var(--orange); padding-left: 12px;}
+  #endScreen .end-btns { display:flex; gap:16px; }
+
+  /* ======= CONTROLS ======= */
+  #ctrlHint { position:absolute; bottom:8px; right:12px; font-size:6px; color:#d0c4fa; z-index:100; text-shadow: 1px 1px 0 #000; opacity: 0.7; }
+</style>
+</head>
+<body>
+<div id="wrapper">
+  <!-- Game Canvas -->
+  <canvas id="gameCanvas" width="820" height="560" tabindex="0"></canvas>
+
+  <div id="startScreen" class="screen active">
+    <div class="boot-logo">▶ OFFBEAT OS — HUSTLE PREP v1.0</div>
+    <div id="bootLines">
+      <span id="bl0">INITIALIZING_PATH_TO_SUCCESS.exe ............ OK</span>
+      <span id="bl1">EVALUATING_BRAND_POTENTIAL.exe .............. OK</span>
+      <span id="bl2">SEARCHING_FOR_SUPER_INTERN .................. ???</span>
+      <span id="bl3">CRITICAL: SUCCESS REQUIRES HARDIK ........... ✗</span>
+    </div>
+    <div id="mainTitle"></div>
+    <div id="mainSub">THE PATH TO SUCCESS IS BUILT WITH GREAT TEAMS.<br>FIND HARDIK THE INTERN. UNLOCK FULL POTENTIAL.</div>
+    <button class="btn" id="startBtn" onclick="startGame()">START LEVEL 1</button>
+    <div class="tagline">"The best deals are closed by the best interns."</div>
+  </div>
+
+  <div id="gameScreen" class="screen">
+    <div id="hud">
+      <div class="hud-block">
+        <div class="hud-label">AMAN'S FOCUS</div>
+        <div class="bar-wrap"><div class="bar-fill hp-fill" id="hpBar" style="width:100%"></div></div>
+      </div>
+      <div class="hud-block">
+        <div class="hud-label">DATA POINTS</div>
+        <div style="font-size:12px;color:var(--gold); text-shadow: 2px 2px 0 #000;" id="ideaCount">0 / 5</div>
+      </div>
+      <div class="hud-intern" id="internStatus">👔 INTERN: MISSING</div>
+      <div class="hud-score" id="hudScore">BRAND VALUE: ₹0</div>
+    </div>
+
+    <div id="levelIntro">
+      <div class="li-tag">ONE INTERNSHIP · INFINITE SUCCESS</div>
+      <div class="li-title">🎧 OFF BEAT: RETRO HUSTLE</div>
+      <div class="li-story">
+        Aman Gupta is building the ultimate empire with <strong style="color:var(--orange)">OFF BEAT</strong>.<br><br>
+        But true success is a team sport. To push the brand to the next level and clear out the skeptics, he needs his ultimate secret weapon.<br><br>
+        He needs <strong style="color:var(--gold)">HARDIK</strong> — a commerce wizard who can single-handedly accelerate Marketing, IT, and Finance.<br><br>
+        <span style="color:var(--green)">Gather the 5 Data Points. Hire Hardik. Claim your success!</span>
+      </div>
+      <div class="li-controls">
+        ← → / A D : MOVE &nbsp;|&nbsp; W / SPACE / ↑ : JUMP &nbsp;|&nbsp; Z / X : ATTACK<br><br>
+        Collect 5 📊 DATA POINTS · Find 👔 HARDIK · Grab 🏋️ ALPHA PRESENCE
+      </div>
+      <button class="btn green" onclick="document.getElementById('levelIntro').classList.add('hidden'); gameState.running=true; document.getElementById('gameCanvas').focus();">JUMP IN!</button>
+    </div>
+
+    <div id="msgBox"></div>
+
+    <div id="hireDlg">
+      <div class="hd-speaker">👔 HARDIK (THE SUPER INTERN)</div>
+      <div class="hd-text" id="hireDlgText"></div>
+      <div class="hd-btns">
+        <button class="btn green" onclick="hireHardik()">🤝 HIRE INTERN!</button>
+        <button class="btn red" onclick="closeHireDlg()">❌ Keep Looking</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="endScreen" class="screen">
+    <div class="end-tag" id="endTag"></div>
+    <div class="end-title" id="endTitle"></div>
+    <div class="end-divider"></div>
+    <div class="end-stats" id="endStats"></div>
+    <div class="end-quote" id="endQuote"></div>
+    <div class="end-btns">
+      <button class="btn red" onclick="restartGame()">↩ TRY AGAIN</button>
+      <button class="btn" onclick="fullRestart()">⟳ MAIN MENU</button>
+    </div>
+  </div>
+
+  <div id="ctrlHint">ARROWS/WASD MOVE · SPACE/W/UP JUMP · Z/X PUNCH</div>
+</div>
+
+<script>
+// ========================================================
+//  OFF BEAT — Retro Hustle Engine
+// ========================================================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const W = 820, H = 560;
+
+// FAST COLOR MAP (Prevents getComputedStyle performance issues)
+const C = {
+  gold: '#f5c518',
+  orange: '#ff6b35',
+  cyan: '#00d4ff',
+  red: '#ff2d55',
+  green: '#66cc00'
+};
+
+// ---- WORLD SCROLL ----
+let worldX = 0; 
+const WORLD_W = 3500; 
+
+// ---- STATE ----
+const gameState = {
+  hp: 100,
+  score: 0,
+  ideas: 0,
+  hardikFound: false,
+  hardikHired: false,
+  hqUnlocked: false,
+  running: false,
+  won: false,
+  lost: false,
+};
+
+// ---- INPUT ----
+const keys = {};
+document.addEventListener('keydown', e => { keys[e.key] = true; if(e.key===' ' || e.key==='ArrowUp' || e.key==='ArrowDown') e.preventDefault(); });
+document.addEventListener('keyup', e => { keys[e.key] = false; });
+// Auto-focus logic to ensure inputs work instantly
+window.onload = () => canvas.focus();
+document.addEventListener('click', () => canvas.focus());
+
+// ---- PLAYER (Aman) ----
+const player = {
+  x: 120, y: 380, wx: 120,
+  w: 38, h: 54, 
+  vx: 0, vy: 0,
+  onGround: false,
+  attacking: false,
+  attackTimer: 0,
+  invincible: 0,
+  shredded: 0, 
+  facing: 1,
+  animFrame: 0,
+  animTimer: 0,
+  hasHardik: false,
+};
+
+// ---- HARDIK (NPC / companion) ----
+const hardikNPC = {
+  wx: 1300, y: 340,
+  w: 34, h: 48,
+  found: false,
+  hired: false,
+  bobOffset: 0,
+  dialogueShown: false,
+};
+
+// ---- HQ DOOR (The Deal Room) ----
+const hqDoor = {
+  wx: 3380,
+  y: 310,
+  w: 90, h: 130,
+  unlocked: false,
+  glow: 0,
+};
+
+// Arrays for World Generation
+let platforms = [];
+let enemies =[];
+let collectibles = [];
+let particles = [];
+let projectiles = [];
+let hardikProjectiles =[];
+
+// Parallax Layers
+let stars = [];
+let clouds = [];
+let city =[];
+
+let msgTimer = null;
+let animTick = 0;
+let gameLoopId = null;
+let hardikDialogueOpen = false;
+
+// ========================================================
+//  BOOT SEQUENCE
+// ========================================================
+(function boot() {
+  const lines =['bl0','bl1','bl2','bl3'];
+  let li = 0;
+  function lightLine() {
+    if (li < lines.length) {
+      const el = document.getElementById(lines[li]);
+      if(el) el.classList.add(li < 2 ? 'lit' : 'gold');
+      li++;
+      setTimeout(lightLine, 250);
+    } else {
+      setTimeout(typeTitle, 400);
+    }
+  }
+  setTimeout(lightLine, 500);
+
+  function typeTitle() {
+    const txt = 'OFF BEAT';
+    let idx = 0;
+    const el = document.getElementById('mainTitle');
+    if(!el) return;
+    el.style.fontSize = '40px';
+    el.textContent = '';
+    const iv = setInterval(() => {
+      el.textContent = txt.slice(0, ++idx);
+      if (idx >= txt.length) {
+        clearInterval(iv);
+        setTimeout(() => {
+          document.getElementById('mainSub').classList.add('show');
+          setTimeout(() => document.getElementById('startBtn').classList.add('show'), 500);
+        }, 300);
+      }
+    }, 100);
+  }
+})();
+
+// ========================================================
+//  ENVIRONMENT GENERATION
+// ========================================================
+function initParallax() {
+  stars = []; clouds = []; city =[];
+  for(let i=0; i<100; i++){
+    stars.push({ x: Math.random() * (W*2), y: Math.random() * 250, size: Math.random() > 0.5 ? 2 : 4 });
+  }
+  for(let i=0; i<15; i++){
+    clouds.push({ x: Math.random() * (W*3), y: 40 + Math.random() * 120, w: 60 + Math.random()*80, h: 20 + Math.random()*20 });
+  }
+  for(let i=0; i<30; i++){
+    city.push({ x: i * 120 + (Math.random()*40), w: 60 + Math.random()*60, h: 100 + Math.random()*150 });
+  }
+}
+
+function buildWorld() {
+  initParallax();
+  platforms =[];
+  // Base ground with some pits
+  platforms.push({wx:0, y:460, w:800, h:100, ground:true});
+  platforms.push({wx:900, y:460, w:1200, h:100, ground:true});
+  platforms.push({wx:2300, y:460, w:WORLD_W - 2300 + 500, h:100, ground:true}); // Ensures ground stretches past door
+
+  const plats =[
+    {wx:200, y:370, w:120, h:24},
+    {wx:400, y:310, w:100, h:24},
+    {wx:560, y:370, w:130, h:24},
+    {wx:750, y:290, w:140, h:24}, // Pit here on ground
+    {wx:950, y:380, w:100, h:24},
+    {wx:1100, y:320, w:110, h:24},
+    {wx:1250, y:250, w:200, h:24}, // HARDIK LOCATION (1300)
+    {wx:1550, y:350, w:100, h:24},
+    {wx:1700, y:290, w:130, h:24},
+    {wx:1900, y:360, w:140, h:24},
+    {wx:2150, y:300, w:120, h:24}, // Pit here on ground
+    {wx:2350, y:370, w:120, h:24},
+    {wx:2550, y:280, w:120, h:24},
+    {wx:2800, y:340, w:140, h:24},
+    {wx:3050, y:260, w:140, h:24},
+    {wx:3200, y:360, w:120, h:24} 
+  ];
+  platforms.push(...plats);
+
+  enemies =[];
+  // Corporate Skeptics
+  const nayPositions =[450, 650, 850, 1150, 1600, 1750, 1950, 2200, 2400, 2600, 2850, 3100, 3250];
+  nayPositions.forEach((wx, i) => {
+    enemies.push({
+      wx, y: 390,
+      w: 40, h: 40,
+      hp: 2, maxHp: 2,
+      type: 'skeptic',
+      timer: 0,
+      shootRate: 90 + i * 10, 
+      dead: false,
+      vx: (i%2 === 0 ? -1 : 1),
+      emoji: ['🙅‍♂️','😒','📉','💼','🚫'][i % 5], 
+    });
+  });
+
+  collectibles = [];
+  const insights =[
+    { wx: 280, emoji: '📊', label: 'MARKETING PLAN', type: 'insight' },
+    { wx: 450, emoji: '💻', label: 'IT ROADMAP', type: 'insight'  },
+    { wx: 780, emoji: '📈', label: 'FINANCIALS', type: 'insight'  },
+    { wx: 1120,emoji: '📁', label: 'GROWTH PLAN', type: 'insight'   },
+    { wx: 1750,emoji: '🤝', label: 'TERM SHEET', type: 'insight'  },
+    { wx: 600, emoji: '🏋️', label: 'ALPHA PRESENCE', type: 'buff' },
+  ];
+  insights.forEach((ins, i) => {
+    // Find platform Y roughly
+    let py = 350;
+    platforms.forEach(p => { if(p.wx < ins.wx && p.wx+p.w > ins.wx && !p.ground) py = p.y - 30; });
+
+    collectibles.push({
+      wx: ins.wx, y: py,
+      w: 26, h: 26,
+      emoji: ins.emoji,
+      label: ins.label,
+      type: ins.type,
+      collected: false,
+      bob: Math.random() * Math.PI * 2,
+    });
+  });
+}
+
+// ========================================================
+//  START GAME
+// ========================================================
+function startGame() {
+  document.getElementById('startScreen').classList.remove('active');
+  document.getElementById('gameScreen').classList.add('active');
+  buildWorld();
+  player.wx = 120; player.y = 380; player.vx = 0; player.vy = 0;
+  player.invincible = 0; player.shredded = 0; player.facing = 1; player.hasHardik = false;
+  worldX = 0;
+  Object.assign(gameState, { hp:100, score:0, ideas:0, hardikFound:false, hardikHired:false, hqUnlocked:false, won:false, lost:false, running:false });
+  hardikNPC.found = false; hardikNPC.hired = false; hardikNPC.dialogueShown = false; hardikNPC.wx = 1300; hardikNPC.y = 200;
+  hqDoor.unlocked = false; hqDoor.glow = 0;
+  particles = []; projectiles = []; hardikProjectiles =[];
+  hardikDialogueOpen = false;
+
+  updateHUD();
+  document.getElementById('internStatus').textContent = '👔 INTERN: MISSING';
+  document.getElementById('internStatus').classList.remove('found');
+
+  canvas.focus(); // Grab keyboard input focus
+  if (gameLoopId) cancelAnimationFrame(gameLoopId);
+  gameLoopId = requestAnimationFrame(tick);
+}
+
+function restartGame() {
+  document.getElementById('endScreen').classList.remove('active');
+  startGame();
+}
+function fullRestart() {
+  document.getElementById('endScreen').classList.remove('active');
+  document.getElementById('startScreen').classList.add('active');
+}
+
+// ========================================================
+//  MAIN TICK
+// ========================================================
+function tick() {
+  animTick++;
+  // Clear and Draw Background
+  drawBackground();
+
+  if (gameState.running && !gameState.won && !gameState.lost) {
+    updatePlayer();
+    if (hardikNPC.hired) updateHardikCompanion(); 
+    updateEnemies();
+    updateCollectibles();
+    updateParticles();
+  }
+
+  // Draw World Elements
+  drawPlatforms();
+  drawSignposts();
+  drawCollectibles();
+  drawEnemies();
+  drawHardikNPC();
+  drawHQDoor();
+  drawPlayer();
+  drawParticles();
+  
+  updateHUD();
+
+  if (!gameState.lost && !gameState.won) {
+    gameLoopId = requestAnimationFrame(tick);
+  }
+}
+
+// ========================================================
+//  BACKGROUND & PLATFORMS (Retro Vibe)
+// ========================================================
+function drawBackground() {
+  // Vibrant Purple Sky
+  ctx.fillStyle = '#6a48d7';
+  ctx.fillRect(0, 0, W, H);
+
+  // Dither/Checker pattern top overlay for 8-bit sky effect
+  ctx.fillStyle = '#4a2e9b';
+  for(let y = 0; y < H/2; y+=8) {
+    for(let x = (-worldX * 0.02) % 16; x < W; x+=16) {
+      if ((Math.floor(x/8) + Math.floor(y/8)) % 2 === 0) {
+         ctx.fillRect(x, y, 8, 8);
+      }
+    }
+  }
+
+  // Parallax Stars
+  ctx.fillStyle = C.gold;
+  stars.forEach(s => {
+    let px = (s.x - worldX * 0.05) % (W + 200);
+    if(px < -100) px += W + 200;
+    ctx.fillRect(px, s.y, s.size, s.size);
+  });
+
+  // Parallax Clouds (Pixel Art style)
+  ctx.fillStyle = '#ffffff';
+  clouds.forEach(c => {
+    let px = (c.x - worldX * 0.1) % (W*2);
+    if(px < -200) px += W*2;
+    // Draw blocky cloud
+    ctx.fillRect(px, c.y, c.w, c.h);
+    ctx.fillRect(px + 10, c.y - 10, c.w - 20, 10);
+    ctx.fillRect(px + 20, c.y - 20, c.w - 50, 10);
+    ctx.fillRect(px + 10, c.y + c.h, c.w - 30, 10);
+  });
+
+  // Parallax City Skyline
+  ctx.fillStyle = '#372075';
+  city.forEach(b => {
+    let px = (b.x - worldX * 0.25) % (W*2);
+    if(px < -200) px += W*2;
+    ctx.fillRect(px, H - b.h, b.w, b.h);
+    // Draw some lit windows
+    ctx.fillStyle = '#5938b6';
+    for(let wy=10; wy < b.h-10; wy+=16) {
+      for(let wx=10; wx < b.w-10; wx+=16) {
+        if((wy+wx)%3===0) ctx.fillRect(px+wx, H-b.h+wy, 6, 6);
+      }
+    }
+    ctx.fillStyle = '#372075'; // reset
+  });
+}
+
+function drawPlatforms() {
+  platforms.forEach(p => {
+    const sx = p.wx - worldX;
+    if (sx + p.w < -100 || sx > W + 100) return;
+    
+    // Dirt Base
+    ctx.fillStyle = '#8b5a2b';
+    ctx.fillRect(sx, p.y, p.w, p.h);
+    
+    // Dirt Texture (darker pixels)
+    ctx.fillStyle = '#5c3a18';
+    for(let tx=4; tx<p.w-4; tx+=16) {
+      for(let ty=12; ty<p.h-4; ty+=12) {
+        ctx.fillRect(sx+tx, p.y+ty, 6, 6);
+      }
+    }
+
+    // Grass Top Layer
+    ctx.fillStyle = '#66cc00';
+    ctx.fillRect(sx, p.y, p.w, 12);
+    
+    // Grass Texture (lighter green highlights)
+    ctx.fillStyle = '#88ff00';
+    for(let tx=0; tx<p.w; tx+=12) {
+      ctx.fillRect(sx+tx, p.y, 6, 4);
+    }
+  });
+}
+
+function drawSignposts() {
+  const signs =[
+    {wx: 300,  label: 'MARKETING'}, {wx: 700,  label: 'IT INFRA'},
+    {wx: 1100, label: 'FINANCE'}, {wx: 1250, label: 'HARDIK->'},
+    {wx: 2200, label: 'GAUNTLET'}, {wx: 2800, label: 'SKEPTICS'},
+    {wx: 3200, label: 'EXEC WING'},
+  ];
+  signs.forEach(s => {
+    const sx = s.wx - worldX; if (sx < -100 || sx > W+100) return;
+    let py = 460; // default to ground
+    platforms.forEach(p => {
+      if(p.ground && p.wx <= s.wx && p.wx+p.w >= s.wx) py = p.y;
+    });
+
+    // Wood post
+    ctx.fillStyle = '#5c3a18';
+    ctx.fillRect(sx, py - 40, 8, 40);
+    // Sign board
+    ctx.fillStyle = '#c79152';
+    ctx.fillRect(sx - 36, py - 40, 80, 24);
+    ctx.fillStyle = '#5c3a18'; // border
+    ctx.fillRect(sx - 36, py - 40, 80, 4);
+    ctx.fillRect(sx - 36, py - 20, 80, 4);
+    // Text
+    ctx.fillStyle = '#111'; 
+    ctx.font = '7px "Press Start 2P"'; 
+    ctx.textAlign = 'center'; 
+    ctx.textBaseline = 'middle'; 
+    ctx.fillText(s.label, sx+4, py - 28);
+  });
+}
+
+// ========================================================
+//  PLAYER (Aman Gupta 8-bit)
+// ========================================================
+function updatePlayer() {
+  // Movement Physics
+  const spd = player.shredded > 0 ? 5.5 : 4.0;
+  const jmp = player.shredded > 0 ? -13.5 : -11.5;
+
+  if (keys['ArrowLeft'] || keys['a'] || keys['A']) { player.vx = -spd; player.facing = -1; }
+  else if (keys['ArrowRight'] || keys['d'] || keys['D']) { player.vx = spd; player.facing = 1; }
+  else player.vx *= 0.70; // friction
+
+  if ((keys['ArrowUp'] || keys['w'] || keys['W'] || keys[' ']) && player.onGround) {
+    player.vy = jmp; player.onGround = false;
+  }
+
+  // Attack
+  if ((keys['z'] || keys['Z'] || keys['x'] || keys['X']) && !player.attacking) {
+    player.attacking = true; player.attackTimer = 14; checkAttack();
+  }
+  
+  if (player.attackTimer > 0) player.attackTimer--; else player.attacking = false;
+  
+  // Buffs and Invincibility
+  if (player.shredded > 0) { player.shredded--; player.invincible = 2; } 
+  if (player.invincible > 0) player.invincible--;
+
+  // Gravity
+  player.vy += 0.55; 
+  player.wx += player.vx; player.y += player.vy;
+  
+  // World bounds
+  player.wx = Math.max(30, Math.min(WORLD_W - player.w - 20, player.wx));
+
+  // Camera follow
+  const targetX = player.wx - W * 0.4;
+  worldX = Math.max(0, Math.min(WORLD_W - W + 200, worldX + (targetX - worldX) * 0.15));
+
+  // Platform AABB Collision
+  player.onGround = false;
+  platforms.forEach(p => {
+    // Check horizontal overlap
+    if (player.wx + player.w > p.wx && player.wx < p.wx + p.w) {
+      // Check falling from above
+      if (player.y + player.h > p.y && player.y + player.h < p.y + p.h + 20 && player.vy >= 0) {
+        player.y = p.y - player.h; player.vy = 0; player.onGround = true;
+      }
+    }
+  });
+
+  // Pit Death / Rescue Logic
+  if (player.y > H + 100) { 
+    player.vy = 0; 
+    
+    // Find the nearest safe ground
+    let safeX = player.wx;
+    let safeY = 460;
+    let minDist = Infinity;
+    platforms.forEach(p => {
+      if (p.ground) {
+        let platCenter = p.wx + p.w/2;
+        let dist = Math.abs(player.wx - platCenter);
+        if (dist < minDist) {
+          minDist = dist;
+          safeX = Math.max(p.wx + 20, Math.min(p.wx + p.w - 40, player.wx));
+          safeY = p.y;
+        }
+      }
+    });
+
+    player.wx = safeX;
+
+    if (player.hasHardik) {
+      // Hardik Rescues! (Zero Damage)
+      player.y = safeY - player.h - 10;
+      hardikNPC.wx = player.wx + 20;
+      hardikNPC.y = player.y - 40; // teleport him right above Aman
+      spawnFloat(player.wx - worldX, player.y - 20, 'HARDIK SAVES!', C.gold);
+      showMsg('👔 Hardik will never let you fall in any case in any scenario!', 4000);
+    } else {
+      // Normal Damage and Drop
+      takeDamage(20); 
+      player.y = safeY - player.h - 100; // Drop from above
+    }
+  }
+
+  // Animation
+  player.animTimer++;
+  if (player.animTimer > 6) { player.animFrame = (player.animFrame+1)%4; player.animTimer = 0; }
+
+  // Hardik Interaction Check
+  if (!hardikNPC.hired && !hardikDialogueOpen) {
+    const dx = Math.abs(player.wx - hardikNPC.wx);
+    const dy = Math.abs(player.y - hardikNPC.y);
+    if (dx < 50 && dy < 60 && !hardikNPC.dialogueShown) {
+      hardikNPC.dialogueShown = true; openHireDialogue();
+    }
+  }
+}
+
+function checkAttack() {
+  const range = player.shredded > 0 ? 70 : 50;
+  const ax = player.facing > 0 ? player.wx + player.w : player.wx - range;
+  
+  enemies.forEach(e => {
+    if (e.dead) return;
+    if (rectOverlap({x:ax, y:player.y, w:range, h:player.h}, {x:e.wx, y:e.y, w:e.w, h:e.h})) {
+      e.hp -= (player.shredded > 0 ? 2 : 1); 
+      spawnFloat(e.wx - worldX, e.y, `PUSH BACK!`, C.orange);
+      if (e.hp <= 0) { 
+        e.dead = true; gameState.score += 50000; 
+        spawnExplosion(e.wx - worldX + e.w/2, e.y + e.h/2, C.red); 
+      }
+      else spawnHit(e.wx - worldX + e.w/2, e.y + e.h/2);
+    }
+  });
+}
+
+function drawPlayer() {
+  const sx = player.wx - worldX;
+  ctx.save();
+  ctx.translate(sx + player.w/2, player.y + player.h/2);
+  ctx.scale(player.facing, 1);
+
+  // Blinking if taking damage
+  if (player.invincible > 0 && Math.floor(player.invincible/4)%2===0 && player.shredded <= 0) ctx.globalAlpha = 0.3;
+  
+  // Alpha Presence Aura
+  if (player.shredded > 0) {
+      ctx.shadowColor = C.green; ctx.shadowBlur = 15;
+  }
+
+  // Bobbing animation if moving on ground
+  const bob = (player.onGround && Math.abs(player.vx) > 0.5) ? Math.sin(animTick*0.3)*2 : 0;
+  ctx.translate(0, bob);
+
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.4)'; 
+  ctx.fillRect(-12, player.h/2, 24, 6);
+
+  // Legs (Blue Jeans)
+  ctx.fillStyle = '#2b5ea8'; 
+  ctx.fillRect(-10, 8, 8, 16); // Left leg
+  ctx.fillRect(2, 8, 8, 16); // Right leg
+  
+  // Shoes (Black)
+  ctx.fillStyle = '#111'; 
+  ctx.fillRect(-12, 20, 10, 6); 
+  ctx.fillRect(2, 20, 10, 6); 
+
+  // Torso (Orange Hoodie)
+  ctx.fillStyle = C.orange;
+  if (player.shredded > 0) {
+      // Shredded width
+      ctx.fillRect(-16, -10, 32, 20); 
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 8px monospace'; ctx.fillText('OB', -6, 4);
+  } else {
+      // Normal width
+      ctx.fillRect(-12, -8, 24, 18);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 6px monospace'; ctx.fillText('OB', -4, 4);
+  }
+
+  // Head/Face (Beard & skin)
+  ctx.fillStyle = '#e8b88a'; // skin
+  ctx.fillRect(-9, -24, 18, 16); 
+  ctx.fillStyle = '#1a0800'; // beard
+  ctx.fillRect(-9, -12, 18, 6); 
+  ctx.fillRect(-10, -18, 4, 10); // sideburns
+  
+  // Eyes
+  ctx.fillStyle = '#111'; 
+  ctx.fillRect(-4, -18, 4, 4); 
+  ctx.fillRect(4, -18, 4, 4); 
+
+  // Headphones (Black band, orange cups)
+  ctx.fillStyle = '#111'; // band
+  ctx.fillRect(-11, -26, 22, 4);
+  ctx.fillRect(-11, -26, 4, 8);
+  ctx.fillRect(7, -26, 4, 8);
+  ctx.fillStyle = C.orange; // orange cups
+  ctx.fillRect(-13, -20, 6, 10);
+  ctx.fillRect(7, -20, 6, 10);
+
+  // Punch Attack Graphic
+  if (player.attacking) {
+    ctx.fillStyle = 'rgba(255, 107, 53, 0.8)'; 
+    ctx.fillRect(16, -4, 24, 12);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(40, -6, 12, 16);
+    ctx.fillStyle = '#000';
+    ctx.font = '10px "Press Start 2P"';
+    ctx.fillText('👊', 40, 6);
+  }
+
+  // Reset shadow for other drawings
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+// ========================================================
+//  HARDIK NPC & COMPANION AI
+// ========================================================
+function updateHardikCompanion() {
+  // Move IN FRONT of player (Protecting)
+  const targetX = player.wx + (60 * player.facing);
+  hardikNPC.wx += (targetX - hardikNPC.wx) * 0.15; // Moves faster to stay ahead
+  hardikNPC.y += (player.y - hardikNPC.y) * 0.15; // Smooth float
+
+  // Faster, Aggressive Attack logic
+  if (animTick % 25 === 0) { 
+    let closest = null; let minDist = 400;
+    enemies.forEach(e => {
+      if (e.dead) return;
+      let d = Math.abs(e.wx - hardikNPC.wx);
+      if (d < minDist) { minDist = d; closest = e; }
+    });
+    
+    if (closest) {
+      const dx = closest.wx - hardikNPC.wx; const dy = closest.y - hardikNPC.y;
+      const dist = Math.sqrt(dx*dx + dy*dy) || 1; // Safegaurd div by 0
+      hardikProjectiles.push({
+        wx: hardikNPC.wx, y: hardikNPC.y,
+        vx: (dx/dist)*10, vy: (dy/dist)*10, // Very fast projectile speed
+        dead: false, timer: 0, emoji: '🔥' 
+      });
+      if(Math.random() > 0.6) spawnFloat(hardikNPC.wx - worldX, hardikNPC.y, 'CLEARED!', C.cyan);
+    }
+  }
+}
+
+function drawHardikNPC() {
+  const sx = hardikNPC.wx - worldX;
+  if (sx < -60 || sx > W + 60) return;
+
+  hardikNPC.bobOffset += 0.05;
+  const bob = Math.sin(hardikNPC.bobOffset) * 5;
+
+  ctx.save();
+  ctx.translate(sx + hardikNPC.w/2, hardikNPC.y + hardikNPC.h/2 + bob);
+  if (hardikNPC.hired) ctx.scale(player.facing, 1); // Looks in same direction as player
+
+  // Legs
+  ctx.fillStyle = '#222'; 
+  ctx.fillRect(-8, 12, 6, 12); 
+  ctx.fillRect(2, 12, 6, 12); 
+  
+  // Torso (Light Blue Shirt)
+  ctx.fillStyle = '#add8e6'; 
+  ctx.fillRect(-10, -6, 20, 18); 
+  
+  // Tie
+  ctx.fillStyle = '#111'; 
+  ctx.fillRect(-2, -6, 4, 14);
+
+  // Head
+  ctx.fillStyle = '#e8c090'; 
+  ctx.fillRect(-8, -20, 16, 14); 
+  // Hair
+  ctx.fillStyle = '#1a0a00'; 
+  ctx.fillRect(-9, -22, 18, 6); 
+  // Glasses/Eyes
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(-6, -14, 6, 4); ctx.fillRect(2, -14, 6, 4);
+  ctx.fillStyle = '#111';
+  ctx.fillRect(-4, -13, 2, 2); ctx.fillRect(4, -13, 2, 2);
+
+  // Massive Resume
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(8, -12, 16, 26);
+  ctx.fillStyle = '#000';
+  ctx.fillRect(10, -8, 12, 2);
+  ctx.fillRect(10, -4, 12, 2);
+  ctx.fillRect(10, 0, 12, 2);
+  ctx.fillRect(10, 4, 8, 2);
+  ctx.font = '5px "Press Start 2P"';
+  ctx.fillText('CV', 10, -14);
+
+  if (!hardikNPC.hired) {
+      ctx.fillStyle = C.gold; ctx.font = '6px "Press Start 2P"';
+      ctx.textAlign = 'center'; ctx.fillText('HARDIK', 0, -32);
+      if (Math.floor(animTick / 15) % 2 === 0) { ctx.font = '12px serif'; ctx.fillText('▼', 0, -45); }
+  }
+
+  ctx.restore();
+}
+
+// ========================================================
+//  ENEMIES & COMBAT (Corporate Skeptics)
+// ========================================================
+function updateEnemies() {
+  // Update Skeptics
+  enemies.forEach(e => {
+    if (e.dead) return;
+    e.timer++; e.wx += e.vx;
+    
+    // Simple platform edge detection
+    let onPlatform = false;
+    platforms.forEach(p => {
+      if (e.wx + e.w/2 > p.wx && e.wx + e.w/2 < p.wx + p.w && Math.abs((e.y+e.h) - p.y) < 20) onPlatform = true;
+    });
+    if (!onPlatform) e.vx *= -1; // turn around
+
+    if (e.timer % e.shootRate === 0) spawnProjectile(e);
+
+    // Player collision
+    if (player.invincible <= 0) {
+      if (rectOverlap({x:player.wx,y:player.y,w:player.w,h:player.h},{x:e.wx,y:e.y,w:e.w,h:e.h})) takeDamage(15);
+    }
+  });
+
+  // Hardik Projectiles hitting enemies
+  hardikProjectiles.forEach(p => {
+    p.wx += p.vx; p.y += p.vy; p.timer++;
+    enemies.forEach(e => {
+      if(!e.dead && rectOverlap({x:p.wx-10,y:p.y-10,w:20,h:20}, {x:e.wx,y:e.y,w:e.w,h:e.h})) {
+        e.hp -= 2; p.dead = true;
+        spawnExplosion(e.wx - worldX + e.w/2, e.y + e.h/2, C.cyan);
+        if(e.hp <= 0) { e.dead = true; gameState.score += 100000; spawnFloat(e.wx - worldX, e.y, "OBJECTION OVERRULED!", C.green); }
+      }
+    });
+  });
+  hardikProjectiles = hardikProjectiles.filter(p => !p.dead && p.timer < 60);
+}
+
+function spawnProjectile(e) {
+  const dx = player.wx - e.wx; const dy = player.y - e.y;
+  const d = Math.sqrt(dx*dx+dy*dy) || 1;
+  projectiles.push({ wx: e.wx + e.w/2, y: e.y + e.h/2, vx: (dx/d)*4, vy: (dy/d)*3, dead: false, timer: 0, emoji: '❌' }); 
+}
+
+function drawEnemies() {
+  // Enemy Projectiles
+  projectiles.forEach(p => {
+    const sx = p.wx - worldX; if (sx < -20 || sx > W+20) return;
+    ctx.font = '16px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; 
+    ctx.fillText(p.emoji, sx, p.y);
+  });
+
+  // Hardik Projectiles
+  hardikProjectiles.forEach(p => {
+    const sx = p.wx - worldX; if (sx < -20 || sx > W+20) return;
+    ctx.font = '20px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; 
+    ctx.fillText(p.emoji, sx, p.y);
+  });
+
+  // Update enemy projectiles
+  projectiles.forEach(p => {
+    if (p.dead) return;
+    p.wx += p.vx; p.y += p.vy; p.timer++;
+    if (player.invincible <= 0 && rectOverlap({x:player.wx,y:player.y,w:player.w,h:player.h},{x:p.wx-8,y:p.y-8,w:16,h:16})) {
+      takeDamage(10); p.dead = true;
+    }
+  });
+  projectiles = projectiles.filter(p=>!p.dead&&p.timer<80);
+
+  // Draw Skeptics
+  enemies.forEach(e => {
+    if (e.dead) return;
+    const sx = e.wx - worldX; if (sx < -60 || sx > W+60) return;
+    ctx.save(); ctx.translate(sx + e.w/2, e.y + e.h/2);
+    
+    // HP bar
+    for(let i=0;i<e.maxHp;i++){ ctx.fillStyle = i < e.hp ? C.red : '#333'; ctx.fillRect(-10 + i*12, -e.h/2-10, 8, 4); }
+    
+    // Blocky Body
+    ctx.rotate(Math.sin(animTick*0.15+e.wx)*0.1);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(-e.w/2, -e.h/2, e.w, e.h);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(-e.w/2+2, -e.h/2+2, e.w-4, e.h-4);
+    
+    // Face
+    ctx.font = `24px serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; 
+    ctx.fillText(e.emoji, 0, 2);
+    
+    ctx.restore();
+  });
+}
+
+// ========================================================
+//  COLLECTIBLES & POWERUPS
+// ========================================================
+function updateCollectibles() {
+  collectibles.forEach(c => {
+    if (c.collected) return;
+    c.bob += 0.05;
+    const cy = c.y + Math.sin(c.bob)*6;
+    if (rectOverlap({x:player.wx,y:player.y,w:player.w,h:player.h},{x:c.wx-13,y:cy-13,w:26,h:26})) {
+      c.collected = true;
+      if (c.type === 'insight') {
+          gameState.ideas++; gameState.score += 25000;
+          spawnFloat(c.wx - worldX, cy, c.label + ' SECURED!', C.cyan);
+          if (gameState.ideas >= 5) showMsg('📊 ALL DATA COLLECTED! You are ready for success!', 3000);
+      } else if (c.type === 'buff') {
+          player.shredded = 500; 
+          spawnExplosion(c.wx - worldX, cy, C.green);
+          spawnFloat(c.wx - worldX, cy, 'ALPHA PRESENCE!', C.green);
+          showMsg('💪 ALPHA MODE ACTIVATED! JUMP HIGHER, RUN FASTER, HIT HARDER!', 4000);
+      }
+    }
+  });
+}
+
+function drawCollectibles() {
+  collectibles.forEach(c => {
+    if (c.collected) return;
+    const sx = c.wx - worldX; if (sx < -30 || sx > W+30) return;
+    const bob = Math.sin(c.bob)*6;
+    
+    // Pixel bounding box for collectible
+    ctx.fillStyle = c.type === 'buff' ? C.green : C.gold;
+    ctx.fillRect(sx-16, c.y+bob-16, 32, 32);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(sx-14, c.y+bob-14, 28, 28);
+
+    ctx.font = '18px serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; 
+    ctx.fillText(c.emoji, sx, c.y + bob + 2);
+    
+    ctx.fillStyle = '#fff'; ctx.font = '5px "Press Start 2P"'; 
+    ctx.fillText(c.label, sx, c.y + bob + 24);
+  });
+}
+
+// ========================================================
+//  HIRE DIALOGUE (The Intern Hire)
+// ========================================================
+function openHireDialogue() {
+  if (hardikDialogueOpen) return;
+  hardikDialogueOpen = true; gameState.running = false;
+
+  const lines =[
+    '> "Aman bhai! I\'m ready to accelerate the vision."',
+    '> "I\'ve optimized Marketing, supercharged IT, and balanced Finance. Let me lead the way."',
+    '> "Give me the internship, and let\'s unlock the shortcut to success!"'
+  ].join('<br><br>');
+
+  document.getElementById('hireDlgText').innerHTML = lines;
+  document.getElementById('hireDlg').style.display = 'block';
+}
+
+function hireHardik() {
+  document.getElementById('hireDlg').style.display = 'none';
+  hardikDialogueOpen = false; hardikNPC.hired = true;
+  gameState.hardikHired = true; player.hasHardik = true;
+  gameState.score += 500000; hqDoor.unlocked = true; gameState.hqUnlocked = true;
+
+  spawnExplosion(hardikNPC.wx - worldX, hardikNPC.y, C.gold);
+  spawnFloat(hardikNPC.wx - worldX, hardikNPC.y - 30, '🎉 INTERN HIRED!', C.gold);
+  showMsg('👔 HARDIK IS IN! He is clearing the path. Push through to the Success Room! →', 5000);
+
+  document.getElementById('internStatus').textContent = '👔 HARDIK: HIRED ✅';
+  document.getElementById('internStatus').classList.add('found');
+  setTimeout(() => { gameState.running = true; }, 500);
+}
+
+function closeHireDlg() {
+  document.getElementById('hireDlg').style.display = 'none';
+  hardikDialogueOpen = false; hardikNPC.dialogueShown = false;
+  showMsg('❗ You can\'t do it alone! You need Hardik!', 2000);
+  setTimeout(() => { gameState.running = true; canvas.focus(); }, 200);
+}
+
+// ========================================================
+//  HQ DOOR (The Success Room)
+// ========================================================
+function drawHQDoor() {
+  const sx = hqDoor.wx - worldX; if (sx < -100 || sx > W + 100) return;
+  hqDoor.glow = (hqDoor.glow + 0.05) % (Math.PI*2);
+  
+  ctx.save();
+  // Big pixel door
+  ctx.fillStyle = '#222';
+  ctx.fillRect(sx, hqDoor.y, hqDoor.w, hqDoor.h);
+  
+  ctx.strokeStyle = hqDoor.unlocked ? C.green : C.red; 
+  ctx.lineWidth = 4; 
+  ctx.strokeRect(sx, hqDoor.y, hqDoor.w, hqDoor.h);
+  
+  // Door details
+  ctx.fillStyle = hqDoor.unlocked ? C.green : C.red; 
+  ctx.fillRect(sx + 10, hqDoor.y + 10, hqDoor.w - 20, hqDoor.h - 20);
+  ctx.fillStyle = '#111';
+  ctx.fillRect(sx + 14, hqDoor.y + 14, hqDoor.w - 28, hqDoor.h - 28);
+
+  ctx.font = '32px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; 
+  ctx.fillText(hqDoor.unlocked ? '🏆' : '🔒', sx + hqDoor.w/2, hqDoor.y + hqDoor.h/2 - 10);
+  
+  ctx.font = '7px "Press Start 2P"'; ctx.fillStyle = '#fff';
+  ctx.fillText('SUCCESS', sx + hqDoor.w/2, hqDoor.y - 20); 
+  ctx.fillText('ROOM', sx + hqDoor.w/2, hqDoor.y - 10);
+
+  if (!hqDoor.unlocked) {
+    ctx.fillStyle = C.red; 
+    ctx.fillText('LOCKED.', sx + hqDoor.w/2, hqDoor.y + hqDoor.h + 20); 
+    ctx.fillText('NEED INTERN.', sx + hqDoor.w/2, hqDoor.y + hqDoor.h + 32);
+  } else {
+    ctx.fillStyle = C.green; 
+    ctx.fillText('ENTER PITCH ->', sx + hqDoor.w/2, hqDoor.y + hqDoor.h + 20);
+    
+    // Draw glowing aura
+    ctx.globalAlpha = 0.3 + 0.2*Math.sin(hqDoor.glow);
+    ctx.fillStyle = C.green;
+    ctx.fillRect(sx-10, hqDoor.y-10, hqDoor.w+20, hqDoor.h+20);
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+
+  // Win condition trigger
+  if (hqDoor.unlocked && gameState.running && rectOverlap({x:player.wx, y:player.y, w:player.w, h:player.h}, {x:hqDoor.wx, y:hqDoor.y, w:hqDoor.w, h:hqDoor.h})) {
+    winGame();
+  }
+}
+
+// ========================================================
+//  GAME OVER / WIN LOGIC
+// ========================================================
+function takeDamage(amt) {
+  if (player.invincible > 0) return;
+  gameState.hp = Math.max(0, gameState.hp - amt);
+  player.invincible = 40;
+  spawnExplosion(player.wx - worldX + player.w/2, player.y + player.h/2, C.red);
+  spawnFloat(player.wx - worldX + player.w/2, player.y - 20, `BRAND HIT!`, C.red);
+  if (gameState.hp <= 0 && !gameState.lost) loseGame();
+}
+
+function winGame() {
+  if (gameState.won) return;
+  gameState.won = true; gameState.running = false; gameState.score += 2000000;
+  cancelAnimationFrame(gameLoopId);
+  setTimeout(() => {
+    document.getElementById('gameScreen').classList.remove('active');
+    const end = document.getElementById('endScreen'); end.classList.add('active');
+    document.getElementById('endTag').textContent = 'BIG CONGRATULATIONS 🎉'; document.getElementById('endTag').style.color = C.gold;
+    document.getElementById('endTitle').textContent = 'SUCCESS ACHIEVED!'; document.getElementById('endTitle').style.color = C.green;
+    document.getElementById('endStats').innerHTML = `
+      <div>BRAND VALUE      · <strong style="color:var(--green)">₹${gameState.score.toLocaleString()}</strong></div>
+      <div>GROWTH PLAN      · <strong style="color:var(--green)">${gameState.ideas} / 5 DATA POINTS</strong></div>
+      <div>TEAM BUILDING    · <strong style="color:var(--green)">HARDIK HIRED ✅</strong></div>
+      <div>AMAN'S FOCUS     · <strong style="color:var(--green)">${gameState.hp}%</strong></div>
+    `;
+    const quotes =[
+      '"Aman had the vision. Hardik accelerated the execution."',
+      '"With Hardik on the team, the path to success was a breeze!"',
+      '"Off Beat is unstoppable. Now give that intern a raise."'
+    ];
+    document.getElementById('endQuote').textContent = quotes[Math.floor(Math.random()*quotes.length)];
+  }, 1000);
+}
+
+function loseGame() {
+  if (gameState.lost) return;
+  gameState.lost = true; gameState.running = false;
+  cancelAnimationFrame(gameLoopId);
+  setTimeout(() => {
+    document.getElementById('gameScreen').classList.remove('active');
+    const end = document.getElementById('endScreen'); end.classList.add('active');
+    document.getElementById('endTag').textContent = 'HUSTLE INTERRUPTED'; document.getElementById('endTag').style.color = C.red;
+    document.getElementById('endTitle').textContent = "THE JOURNEY STALLED."; document.getElementById('endTitle').style.color = C.red;
+    document.getElementById('endStats').innerHTML = `
+      <div>BRAND VALUE      · <strong>₹${gameState.score.toLocaleString()}</strong></div>
+      <div>GROWTH PLAN      · <strong>${gameState.ideas} / 5 DATA POINTS</strong></div>
+      <div>TEAM BUILDING    · <strong style="color:var(--red)">${gameState.hardikHired ? 'YES ✅' : 'FAILED ❌'}</strong></div>
+      <div>AMAN'S FOCUS     · <strong style="color:var(--red)">0%</strong></div>
+    `;
+    document.getElementById('endQuote').textContent = '"Great vision, but you can\'t do it all alone. You need Hardik the Intern!"';
+  }, 1000);
+}
+
+// ========================================================
+//  PARTICLES & UTILS (Pixel Art Style)
+// ========================================================
+function spawnHit(x, y) { 
+  for(let i=0;i<6;i++) {
+    particles.push({x,y,vx:(Math.random()-.5)*6,vy:-2-Math.random()*4,life:20,maxLife:20,color:'#fff', size: 4}); 
+  }
+}
+function spawnExplosion(x, y, color) { 
+  for(let i=0;i<20;i++){ 
+    const a=(i/20)*Math.PI*2, s=3+Math.random()*5; 
+    particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:35,maxLife:35,color:color, size: 6 + Math.random()*6}); 
+  } 
+}
+function spawnFloat(x, y, text, color) { 
+  particles.push({x,y,vx:0,vy:-1.5,life:60,maxLife:60,color, size:0, text}); 
+}
+
+function updateParticles() { 
+  particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.15;p.life--;}); 
+  particles=particles.filter(p=>p.life>0); 
+}
+
+function drawParticles() {
+  particles.forEach(p=>{
+    ctx.globalAlpha=p.life/p.maxLife; ctx.fillStyle=p.color;
+    if(p.text){ 
+      ctx.font='8px "Press Start 2P"'; ctx.textAlign='center'; ctx.textBaseline='middle'; 
+      // Text outline
+      ctx.fillStyle = '#000';
+      ctx.fillText(p.text, p.x+1, p.y+1);
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.text, p.x, p.y); 
+    } 
+    else { 
+      // Square pixel particles
+      ctx.fillRect(p.x, p.y, p.size, p.size); 
+    }
+    ctx.globalAlpha=1;
+  });
+}
+
+function updateHUD() {
+  document.getElementById('hpBar').style.width = gameState.hp + '%';
+  document.getElementById('hpBar').style.background = gameState.hp > 50 ? C.green : gameState.hp > 25 ? C.orange : C.red;
+  document.getElementById('ideaCount').textContent = `${gameState.ideas} / 5`;
+  document.getElementById('hudScore').textContent = `BRAND VALUE: ₹${gameState.score.toLocaleString()}`;
+}
+
+function rectOverlap(a, b) { return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y; }
+
+function showMsg(text, duration) {
+  const box = document.getElementById('msgBox'); box.textContent = text; box.style.display = 'block';
+  clearTimeout(msgTimer); msgTimer = setTimeout(()=>box.style.display='none', duration);
+}
+
+// Initial Fill to hide blank canvas before start
+ctx.fillStyle='#111'; ctx.fillRect(0,0,W,H);
+</script>
+</body>
+</html>
